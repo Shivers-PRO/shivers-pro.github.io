@@ -14,7 +14,7 @@
     $('#products').hidden = screen !== 'products';
     history.replaceState(null, '', (screen === 'products' ? '#products' : '#') + (L === 'en' ? '' : ''));
     window.scrollTo(0, 0);
-    if (screen === 'products') { goTo(cur, false); centerPhone(); renderDock(); fitMobile(true); } else fitHero();
+    if (screen === 'products') { goTo(0, false); centerPhone(); renderDock(); fitMobile(true); } else fitHero();
   }
 
   function texts() {
@@ -38,27 +38,31 @@
       if (!hasUrl) action = `<span class="cta soon">${L === 'en' ? 'Coming soon to RuStore' : 'Скоро в RuStore'}</span>`;
       else if (android && isIOS) action = `<span class="cta soon">${U.onlyAndroid}</span>`;
       else action = `<a class="cta ${android ? 'dl' : ''}" href="${p.url}" target="_blank" rel="noopener">${android ? (L === 'en' ? 'Download on RuStore' : 'Скачать в RuStore') : (L === 'en' ? 'Open' : 'Открыть')}</a>`;
-      const head = `<p class="kicker">${U.project} ${i + 1} ${U.of} ${S.products.length}</p><h2>${p.name[L]}</h2><p class="audience"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.8 5 4.6"/></svg>${p.audience[L]}</p>`;
+      const slides = p.screens.length ? p.screens : p.slides;
+      const heading = (p.icon ? `<img class="app-icon" src="${p.icon}" alt="">` : '') + p.name[L];
+      const head = `<p class="kicker">${U.project} ${i + 1} ${U.of} ${S.products.length}</p><h2>${heading}</h2><p class="audience"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.8 5 4.6"/></svg>${p.audience[L]}</p>`;
       return `<article class="panel ${android && hasUrl ? 'is-android-app' : ''}" data-i="${i}">
         <div class="mhead">${head}</div>
         <div class="phone-col">
           <div class="carousel">
             <button class="arrow left" aria-label="${U.prev}" title="${many ? U.prev : U.soonMore}" ${many ? '' : 'disabled'}>‹</button>
-            <div class="phone"><div class="scr">${p.screens.map((src, k) => `<img src="${src}" alt="${p.name[L]}" class="${k === 0 ? 'on' : ''}" loading="${k < 2 ? 'eager' : 'lazy'}">`).join('')}</div></div>
+            <div class="phone"><div class="scr">${slides.map((src, k) => Array.isArray(src)
+              ? `<div class="story ${k === 0 ? 'on' : ''}"><small>О ПРИЛОЖЕНИИ · ${k+1}/${slides.length}</small><img src="${p.icon}" alt=""><b>${src[0]}</b><span>${src[1]}</span></div>`
+              : `<img src="${src}" alt="${p.name[L]}" class="${k === 0 ? 'on' : ''}" loading="${k < 2 ? 'eager' : 'lazy'}">`).join('')}</div></div>
             <button class="arrow right" aria-label="${U.next}" title="${many ? U.next : U.soonMore}" ${many ? '' : 'disabled'}>›</button>
           </div>
-          <div class="sdots">${p.screens.map((_, k) => `<button class="${k === 0 ? 'on' : ''}" aria-label="${k + 1}"></button>`).join('')}</div>
+          <div class="sdots">${slides.map((_, k) => `<button class="${k === 0 ? 'on' : ''}" aria-label="${k + 1}"></button>`).join('')}</div>
           ${action}
           ${android && hasUrl ? `<div class="qr"><div class="box" data-qr="${p.url}"></div><span>${U.scan}</span></div>` : ''}
         </div>
         <div class="info">
           <p class="kicker">${U.project} ${i + 1} ${U.of} ${S.products.length}</p>
-          <h2>${p.name[L]}</h2>
+          <h2>${heading}</h2>
           <p class="audience"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.8 5 4.6"/></svg>${p.audience[L]}</p>
           <p class="tagline">${p.tagline[L]}</p>
           <p class="lead">${p.lead[L]}</p>
           <ul class="features">${p.features[L].map(([t, d]) => `<li><div><b>${t}</b><span>${d}</span></div></li>`).join('')}</ul>
-          <p class="prices"><span class="pt">${U.prices}:</span> ${p.prices[L].map(([n, , c]) => `<span class="pi">${n} — <b>${c}</b></span>`).join('<i class="psep"> · </i>')}</p>
+          <p class="prices"><span class="pt">${U.prices}:</span> ${p.prices[L].map(([n, , c]) => `<span class="pi">${n} — <b>${c}</b></span>`).join('<i class="psep"> · </i>')}${p.icon ? `<span class="upgrade">${p.priceNote[L]}</span>` : ''}</p>
         </div>
       </article>`;
     }).join('');
@@ -66,11 +70,11 @@
     $$('[data-qr]').forEach((box) => { try { const q = qrcode(0, 'M'); q.addData(box.dataset.qr); q.make(); box.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) { box.parentNode.remove(); } });
     // Слайд-шоу экранов: смена каждые 10 секунд, точки — ручной выбор
     $$('.panel').forEach((panel) => {
-      const imgs = $$('.scr img', panel), dots = $$('.sdots button', panel);
+      const imgs = $$('.scr > *', panel), dots = $$('.sdots button', panel);
       let k = 0;
       const set = (n) => { imgs[k].classList.remove('on'); dots[k].classList.remove('on'); k = (n + imgs.length) % imgs.length; imgs[k].classList.add('on'); dots[k].classList.add('on'); };
       dots.forEach((d, n) => (d.onclick = () => set(n)));
-      timers.push(setInterval(() => { if (!document.hidden) set(k + 1); }, 10000));
+      timers.push(setInterval(() => { if (!document.hidden && !$('#products').hidden && Number(panel.dataset.i) === cur) set(k + 1); }, 10000));
       $('.arrow.left', panel).onclick = () => goTo(cur - 1);
       $('.arrow.right', panel).onclick = () => goTo(cur + 1);
     });
@@ -83,11 +87,16 @@
     const track = $('#track');
     track.scrollTo({ left: cur * track.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
     $$('#pager .pd span').forEach((d, k) => d.classList.toggle('on', k === cur));
+    syncProduct();
+  }
+  function syncProduct() {
+    $$('#products .top .pill').forEach(b => b.classList.toggle('ghost', S.products[cur].id === 'rusexam'));
     renderDock();
+    fitMobile(true);
   }
   // Свайп пальцем — родная прокрутка с «защёлкиванием»; отслеживаем текущий продукт
   let st;
-  $('#track').addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => { const t = $('#track'); const i = Math.round(t.scrollLeft / t.clientWidth); if (i !== cur) { cur = i; $$('#pager .pd span').forEach((d, k) => d.classList.toggle('on', k === cur)); } }, 80); }, { passive: true });
+  $('#track').addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => { const t = $('#track'); if (!t.clientWidth) return; const i = Math.max(0, Math.min(S.products.length-1, Math.round(t.scrollLeft / t.clientWidth))); if (i !== cur) { cur = i; syncProduct(); $$('#pager .pd span').forEach((d, k) => d.classList.toggle('on', k === cur)); } }, 80); }, { passive: true });
   // Главный экран (компьютер/планшет): кнопка «СТАРТ» стоит ровно под «ошейником» скафандра на фото.
   // Фото 2400×1556; низ ошейника по центру — y=1400, центр скафандра по горизонтали — x=1230.
   const IMG = { w: 2400, h: 1556, collarY: 1400, helmetY: 410, cx: 1230 };
@@ -104,10 +113,11 @@
     k = Math.max(k, (bh + gap + 14) / (IMG.h - IMG.collarY));
     const iw = IMG.w * k, ih = IMG.h * k, oy = H - ih;
     let ox = W / 2 - IMG.cx * k; if (iw >= W) ox = Math.min(0, Math.max(W - iw, ox));
-    const C = '#061430', f = 160;
-    const fade = iw < W ? `linear-gradient(90deg, ${C} 0, ${C} ${ox}px, transparent ${ox + f}px, transparent ${ox + iw - f}px, ${C} ${ox + iw}px), ` : '';
-    hero.style.background = `${fade}${C} url('assets/img/hero.webp') ${ox}px ${oy}px / ${iw}px ${ih}px no-repeat`;
-    if (fade) hero.style.backgroundSize = `100% 100%, ${iw}px ${ih}px`, hero.style.backgroundPosition = `0 0, ${ox}px ${oy}px`, hero.style.backgroundRepeat = 'no-repeat';
+    // Keep the photograph at its original scale and blend its edges into the star field.
+    hero.style.background = "#061430 url('assets/img/sky-d.webp') center / cover";
+    const photo = $('.hero-photo');
+    photo.style.cssText = `left:${ox}px;top:${oy}px;width:${iw}px;height:${ih}px`;
+    photo.style.maskImage = iw < W ? 'linear-gradient(90deg, transparent, black 12%, black 88%, transparent)' : 'none';
     btn.style.top = `${Math.round(IMG.collarY * k + oy + gap)}px`;
     btn.style.left = `${Math.round(IMG.cx * k + ox - bw / 2)}px`;
   }
@@ -203,7 +213,7 @@
       html = `<h1>${U.payTitle}</h1><p class="muted">${U.payLead}</p>
         <ol class="steps">${S.payment[L].map(([t, d]) => `<li><div><b>${t}</b><span>${d}</span></div></li>`).join('')}</ol>
         <div class="card"><p>${U.payMethods}</p><p>${U.payTax}</p></div>
-        <p style="margin-top:14px">${U.payFull}</p>`;
+        <p style="margin-top:14px">${$('#products').hidden ? U.payFull : `<a href="offer.html?p=${p.id}" target="_blank">Оферта «${p.name[L]}»</a><br><a href="privacy.html" target="_blank">${U.privacy}</a>`}</p>`;
     } else if (kind === 'offer') {
       html = window.offerHTML(p.id, L) + `<p style="margin-top:18px"><a href="offer.html?p=${p.id}${L === 'en' ? '&lang=en' : ''}" target="_blank">${U.openPage}</a></p>`;
     }
@@ -231,3 +241,4 @@
   texts();
   show(location.hash === '#products' ? 'products' : 'home');
 })();
+

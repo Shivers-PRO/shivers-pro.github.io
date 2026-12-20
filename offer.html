@@ -13,12 +13,14 @@
   <div class="bar"><a class="back" href="index.html"><img src="assets/img/logo.svg" alt="">SHIVERS</a></div>
   <div class="sheet"><div class="doc" id="doc"></div></div>
 </main>
-<script src="assets/content.js"></script>
+<script src="assets/content.js?v=cloud1"></script>
 <script>
 const q = new URLSearchParams(location.search);
 let L = 'ru';
-function draw(){ document.documentElement.lang = L; document.getElementById('doc').innerHTML = window.offerHTML(q.get('p') || 'rusexam', L); document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('on', b.dataset.l===L)); }
+function draw(){ document.documentElement.lang = L; document.getElementById('doc').innerHTML = window.SITE.products.some(p=>p.id===q.get('p')) ? window.offerHTML(q.get('p'), L) :
+  '<h1>Оферты SHIVERS</h1>'+window.SITE.products.map(p=>`<p><a href="?p=${p.id}">${p.name[L]}</a></p>`).join(''); document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('on', b.dataset.l===L)); }
 draw();
 </script>
 </body>
 </html>
+

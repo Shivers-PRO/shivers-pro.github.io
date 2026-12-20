@@ -264,3 +264,18 @@ a { color: inherit; }
   .products { background-image: linear-gradient(90deg, rgba(3,10,30,.35) 0%, rgba(3,10,30,.05) 60%, rgba(3,10,30,0) 100%), url('img/sky-d.webp'); background-size: cover; background-position: center top; }
   #products .features li { border-color: #7fd3ff; }
 }
+
+.hero .hero-photo { position:absolute; pointer-events:none; background:url(img/hero.webp) center / 100% 100% no-repeat; }
+@media(max-width:600px){.hero .hero-photo{display:none}}
+.app-icon { width:1em; height:1em; vertical-align:-.12em; margin-right:.24em; }
+.upgrade { display:block; margin-top:6px; line-height:1.4; }
+.phone .scr .story { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:8%; background:linear-gradient(#09143888,#07143555 40%,#081438ee),url(img/sky-m.webp) center/cover; opacity:0; transition:opacity .8s; container-type:inline-size; visibility:hidden; }
+.phone .scr .story.on { opacity:1;visibility:visible; }
+.phone .scr .story img { position:static; width:44%; height:auto; opacity:1; margin-bottom:14%; box-shadow:0 10px 35px #509cff66; border-radius:23%; }
+.story small { position:absolute; top:9%; color:#adceff; font-size:5cqw; letter-spacing:.1em }
+.story b { font-size:11cqw; line-height:1.1 }
+.story span { font-size:7cqw; line-height:1.45; color:#d5e6ff; margin-top:7% }
+@media (min-width:861px) {
+  #products .top:has(.pill:not(.ghost)) .nav { zoom:calc(1 / var(--z,1)); }
+}
+.hero .hero-photo { background-image:linear-gradient(180deg,rgba(3,10,30,.4), transparent 32%, transparent 70%,rgba(3,10,30,.45)),url(img/hero.webp); }
