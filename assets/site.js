@@ -114,10 +114,28 @@
     const iw = IMG.w * k, ih = IMG.h * k, oy = H - ih;
     let ox = W / 2 - IMG.cx * k; if (iw >= W) ox = Math.min(0, Math.max(W - iw, ox));
     // Keep the photograph at its original scale and blend its edges into the star field.
-    hero.style.background = "#061430 url('assets/img/sky-d.webp') center / cover";
+    // Use only the star fields of hero.webp, at the same pixel scale as the centre.
+    hero.style.background = '#061430';
     const photo = $('.hero-photo');
     photo.style.cssText = `left:${ox}px;top:${oy}px;width:${iw}px;height:${ih}px`;
-    photo.style.maskImage = iw < W ? 'linear-gradient(90deg, transparent, black 12%, black 88%, transparent)' : 'none';
+    const wings = $('.hero-wings');
+    wings.replaceChildren();
+    if (iw < W || oy > 0) {
+      const edge = iw * .045;
+      const step = iw * .175;
+      for (const right of [false, true]) {
+        const extent = right ? W - ox - iw : ox;
+        for (let x = 0, i = 0; x < extent; x += step, i++) {
+          const strip = document.createElement('div');
+          const side = right ? 'right' : 'left';
+          const source = side;
+          const offset = extent - x - step;
+          strip.style.cssText = `${side}:${offset}px;width:${step+edge}px;--sky-width:${iw}px;--sky-height:${ih}px;--side:${source};--blend:${i ? 19 : 0}%;--fade:to ${side};--drop:${i % 2 ? .34 : .255}`;
+          wings.append(strip);
+        }
+      }
+    }
+    photo.style.maskImage = iw < W ? 'linear-gradient(90deg, transparent, black 4%, black 96%, transparent)' : 'none';
     btn.style.top = `${Math.round(IMG.collarY * k + oy + gap)}px`;
     btn.style.left = `${Math.round(IMG.cx * k + ox - bw / 2)}px`;
   }

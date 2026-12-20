@@ -279,3 +279,17 @@ a { color: inherit; }
   #products .top:has(.pill:not(.ghost)) .nav { zoom:calc(1 / var(--z,1)); }
 }
 .hero .hero-photo { background-image:linear-gradient(180deg,rgba(3,10,30,.4), transparent 32%, transparent 70%,rgba(3,10,30,.45)),url(img/hero.webp); }
+.hero .hero-wings, .hero-wings div, .hero-wings div::after {
+  position:absolute; top:0; bottom:0; pointer-events:none;
+}
+.hero .hero-wings { left:0; right:0; overflow:hidden }
+.hero-wings div {
+  background:url(img/hero.webp) var(--side) top / var(--sky-width) var(--sky-height) no-repeat;
+  mask-image:linear-gradient(var(--fade),transparent,black var(--blend));
+}
+.hero-wings div::after {
+  content:""; left:0; right:0;
+  background:url(img/hero.webp) var(--side) calc(var(--sky-height) * var(--drop)) / var(--sky-width) var(--sky-height) no-repeat;
+  mask-image:linear-gradient(transparent 36%,black 68%);
+}
+@media(max-width:600px){.hero-wings{display:none}}
