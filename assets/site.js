@@ -152,7 +152,7 @@
     });
   }
   // QR-док над котом (компьютер): по центру между низом кнопок шапки и верхом шлема
-  const CAT = { w: 1140, h: 952, helmetTop: 0.185, gazeX: 0.43 };
+  const CAT = { w: 1140, h: 952, helmetTop: 0.185 };
   function renderDock() {
     const p = S.products[cur], dock = $('#qrdock');
     if (!dock) return;
@@ -171,8 +171,8 @@
     if (!dock || pr.hidden) return;
     if (window.innerWidth <= 860) { dock.style.cssText = ''; return; }
     const pr0 = pr.getBoundingClientRect(), cr = cat.getBoundingClientRect();
-    const k = Math.min(cr.width / CAT.w, cr.height / CAT.h), iw = CAT.w * k, ih = CAT.h * k;
-    const il = cr.right - iw, it = cr.bottom - ih;                 // картинка прижата вправо-вниз
+    const k = Math.min(cr.width / CAT.w, cr.height / CAT.h), ih = CAT.h * k;
+    const it = cr.bottom - ih;                 // картинка прижата вправо-вниз
     const helmet = it + CAT.helmetTop * ih - pr0.top, navB = $('#products .top').getBoundingClientRect().bottom - pr0.top;
     // свободная полоса справа от текста продукта (сам текст не двигаем)
     const info = $(`.panel[data-i="${cur}"] .info`), infoR = info ? info.getBoundingClientRect().right - pr0.left : pr0.width * .6;
@@ -182,10 +182,10 @@
     const zt = parseFloat(pr.style.getPropertyValue('--z')) || 1, bw = dock.offsetWidth, bh = dock.offsetHeight;
     const z = Math.max(.55, Math.min(zt, (room - 16) / bh, (maxR - minL) / bw));
     dock.style.setProperty('--dz', z);
-    const dh = bh * z, dw = bw * z;
-    let cx = il - pr0.left + CAT.gazeX * iw; cx = Math.max(minL + dw / 2, Math.min(cx, maxR - dw / 2));
+    const dh = bh * z;
+    const cx = (infoR + pr0.width) / 2;
     // у элемента с zoom координаты тоже масштабируются — делим на z
-    dock.style.left = Math.round((cx - dw / 2) / z) + 'px';
+    dock.style.left = (cx - dock.getBoundingClientRect().width / 2) / z + 'px';
     dock.style.top = Math.round((navB + (room - dh) / 2) / z) + 'px';
   }
   // Телефон: макет приложения — максимально крупный, но так, чтобы точки и кнопка «Скоро в RuStore» были видны без прокрутки;
