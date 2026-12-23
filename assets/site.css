@@ -164,18 +164,19 @@ a { color: inherit; }
 @media (max-width: 600px) {
   .top { justify-content: center; }
   /* главный экран: кадр «по плечи», видно фонари на шлеме; фраза над шлемом */
-  /* главный экран: кот крупно, верх шлема ровно на 1 см ниже фразы; кадр подстраивается под высоту телефона */
-  .hero { background-image: none; background-color: #071c40; }
+  /* Высота кадра до ободка определяет положение кнопки. */
+  .hero { background-image: none; padding-bottom:max(14px,env(safe-area-inset-bottom)); background-color: #071c40; }
   .hero::before { display: none; }
   .hero h1 { letter-spacing: .08em; font-size: clamp(13px, 3.9vw, 17px); line-height: 1.9; z-index: 2; }
-  .mcat { display: block; flex: 1 1 auto; position: relative; z-index: 0; margin: 1cm calc(-1 * clamp(16px, 3vw, 40px)) -32px; flex: 1 1 auto; min-height: 60vw; align-self: stretch; }
-  .mimg { position: absolute; --w: 250vw;
+  .hero > :is(.top,h1,.start) { flex-shrink:0; }
+  .mcat { display:block; position:relative; z-index:0; margin:12px calc(-1 * clamp(16px, 3vw, 40px)) 0; flex:1 1 0; min-height:46vw; max-height:104vw; align-self:stretch; container-type:size; }
+  .mimg { position: absolute; --w: 250vw; --w: min(250vw, 240cqh);
     width: var(--w); height: calc(var(--w) * .6483); left: calc(50% - var(--w) * .5125); top: calc(var(--w) * -.1705);
     background: url('img/hero.webp') 0 0 / 100% 100% no-repeat;
     -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 calc(var(--w) * .14), #000 86%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 calc(var(--w) * .14), #000 86%, transparent 100%); }
-  .mcat::after { content: ''; position: absolute; inset: auto 0 0 0; height: 30%; background: linear-gradient(180deg, rgba(3,10,30,0), rgba(3,10,30,.35)); }
-  .start { position: absolute; z-index: 3; left: 50%; top: auto; bottom: max(64px, calc(9svh + env(safe-area-inset-bottom))); transform: translateX(-50%); margin: 0; padding: 12px 48px; }
-  .start:hover { transform: translateX(-50%); }
+  .mcat::after { content: ''; position: absolute; inset: auto 0 -76px 0; height: calc(30% + 76px); background: linear-gradient(180deg, rgba(3,10,30,0), rgba(3,10,30,.35) 65%, transparent); }
+  .start { position: relative; z-index: 3; left: auto; top: auto; margin: 8px 0 0; padding: 12px 48px; }
+  .start:hover { transform: none; }
   .arrow { width: 40px; height: 40px; font-size: 28px; }
   .carousel { gap: 8px; }
   .cta { min-width: 0; width: 100%; }
