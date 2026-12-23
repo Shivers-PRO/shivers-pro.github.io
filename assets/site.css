@@ -293,3 +293,4 @@ a { color: inherit; }
   mask-image:linear-gradient(transparent 36%,black 68%);
 }
 @media(max-width:600px){.hero-wings{display:none}}
+.brand .logo {border-radius:50%;object-fit:cover;clip-path:circle(49%)}
