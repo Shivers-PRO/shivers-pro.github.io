@@ -108,6 +108,7 @@ window.SITE = {
     },
     {
       id: 'rusexam',
+      enabled: false, // Для возврата на витрину замените false на true.
       kind: 'android',               // android | web — от этого зависит кнопка (скачать / открыть)
       url: null,                     // ссылка на RuStore (или на веб-сервис); пока нет — кнопка «Скоро»
       name: { ru: 'РусЭкзамен', en: 'RusExam' },
@@ -152,7 +153,7 @@ window.SITE = {
         en: 'The app is a study aid. It helps you prepare but does not guarantee passing the exam — the result depends on the learner. Legal requirements may change; check current rules with the Ministry of Internal Affairs.',
       },
     },
-  ],
+  ].filter(product => product.enabled !== false),
 };
 
 // ───── Оферта: общий текст + приложение с условиями конкретного продукта ─────
