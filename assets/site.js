@@ -188,7 +188,7 @@
     dock.style.left = (cx - dock.getBoundingClientRect().width / 2) / z + 'px';
     dock.style.top = Math.round((navB + (room - dh) / 2) / z) + 'px';
   }
-  // Телефон: макет приложения — максимально крупный, но так, чтобы точки и кнопка «Скоро в RuStore» были видны без прокрутки;
+  // Телефон: макет приложения — максимально крупный, но так, чтобы макет и точки были видны без прокрутки;
   // кот — напротив блока цен
   let fitW = 0;
   function fitMobile(force) {
@@ -200,10 +200,10 @@
     if (W > 600 || pr.hidden) return;
     const panel = $(`.panel[data-i="${cur}"]`) || $('.panel'), ph = $('.phone', panel), col = $('.phone-col', panel);
     const top = ph.getBoundingClientRect().top - pr.getBoundingClientRect().top;
-    const dots = $('.sdots', panel), cta = $('.cta', panel);
-    const below = 10 + (dots ? dots.offsetHeight : 0) + 10 + (cta ? cta.offsetHeight : 0) + 14;
+    const dots = $('.sdots', panel);
+    const below = parseFloat(getComputedStyle(col).rowGap) + dots.offsetHeight + 8;
     const ratio = 1266 / 585;
-    const w = Math.round(Math.max(200, Math.min(W - 112, (H - top - below) / ratio)));
+    const w = Math.floor(Math.min(W * .75, Math.max(150, (H - top - below) / ratio)));
     $$('#products .phone').forEach((p) => { p.style.width = w + 'px'; p.style.height = Math.round(w * ratio) + 'px'; });
     // фонари на шлеме (≈57% высоты картинки) — напротив второй цены
     const pi = $$('.prices .pi', panel)[1] || $('.prices', panel);
