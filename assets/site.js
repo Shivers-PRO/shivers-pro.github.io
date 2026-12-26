@@ -68,13 +68,13 @@
     }).join('');
     // QR-коды
     $$('[data-qr]').forEach((box) => { try { const q = qrcode(0, 'M'); q.addData(box.dataset.qr); q.make(); box.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) { box.parentNode.remove(); } });
-    // Слайд-шоу экранов: смена каждые 10 секунд, точки — ручной выбор
+    // Слайд-шоу экранов: смена каждые 5 секунд, точки — ручной выбор
     $$('.panel').forEach((panel) => {
       const imgs = $$('.scr > *', panel), dots = $$('.sdots button', panel);
       let k = 0;
       const set = (n) => { imgs[k].classList.remove('on'); dots[k].classList.remove('on'); k = (n + imgs.length) % imgs.length; imgs[k].classList.add('on'); dots[k].classList.add('on'); };
       dots.forEach((d, n) => (d.onclick = () => set(n)));
-      timers.push(setInterval(() => { if (!document.hidden && !$('#products').hidden && Number(panel.dataset.i) === cur) set(k + 1); }, 10000));
+      timers.push(setInterval(() => { if (!document.hidden && !$('#products').hidden && Number(panel.dataset.i) === cur) set(k + 1); }, S.products[Number(panel.dataset.i)].id === "moe-oblako" ? 5000 : 10000));
       $('.arrow.left', panel).onclick = () => goTo(cur - 1);
       $('.arrow.right', panel).onclick = () => goTo(cur + 1);
     });
@@ -188,23 +188,45 @@
     dock.style.left = (cx - dock.getBoundingClientRect().width / 2) / z + 'px';
     dock.style.top = Math.round((navB + (room - dh) / 2) / z) + 'px';
   }
-  // Телефон: макет приложения — максимально крупный, но так, чтобы макет и точки были видны без прокрутки;
-  // кот — напротив блока цен
-  let fitW = 0;
-  function fitMobile(force) {
-    const W = window.innerWidth, H = window.innerHeight, pr = $('#products');
-    if (W <= 600 && !force && W === fitW && window.scrollY > 0) return;   // адресная строка прячется при прокрутке — не дёргаем макет
-    fitW = W;
-    $$('#products .phone').forEach((ph) => { ph.style.width = ph.style.height = ''; });
-    const cat = $('#products .cat'); cat.style.top = '';
-    if (W > 600 || pr.hidden) return;
-    const panel = $(`.panel[data-i="${cur}"]`) || $('.panel'), ph = $('.phone', panel), col = $('.phone-col', panel);
-    const top = ph.getBoundingClientRect().top - pr.getBoundingClientRect().top;
-    const dots = $('.sdots', panel);
-    const below = parseFloat(getComputedStyle(col).rowGap) + dots.offsetHeight + 8;
+  // По мере прокрутки освобождаем под телефон высоту заголовка.
+  let mobileFrame = 0;
+  window.addEventListener('scroll', () => {
+    if (mobileFrame || innerWidth > 600 || $('#products').hidden) return;
+    mobileFrame = requestAnimationFrame(() => {
+      mobileFrame = 0;
+      fitMobile(false);
+    });
+  }, { passive: true });
+
+  function fitMobile(force = true) {
+    const pr = $('#products'), cat = $('.cat', pr);
+    if (pr.hidden) return;
+    const panel = $('.panel[data-i="' + cur + '"]', pr);
+    const col = $('.phone-col', panel), ph = $('.phone', col);
+    if (innerWidth > 600) {
+      $$('.phone', pr).forEach(el => el.style.width = el.style.height = '');
+      $$('.phone-col .cta', pr).forEach(el => el.style.marginTop = '');
+      cat.style.top = '';
+      return;
+    }
+    const top = col.getBoundingClientRect().top;
+    const initialTop = top - pr.getBoundingClientRect().top;
+    const progress = Math.min(1, Math.max(0, 1 - top / initialTop));
+    const gap = parseFloat(getComputedStyle(col).rowGap);
+    const action = $('.cta', col);
+    const below = gap + $('.sdots', col).offsetHeight + 8;
+    const available = innerHeight - below - Math.max(0, top)
+      - progress * (gap + (action?.offsetHeight || 0));
     const ratio = 1266 / 585;
-    const w = Math.floor(Math.min(W * .75, Math.max(150, (H - top - below) / ratio)));
-    $$('#products .phone').forEach((p) => { p.style.width = w + 'px'; p.style.height = Math.round(w * ratio) + 'px'; });
+    const w = Math.floor(Math.min(panel.clientWidth - 36, Math.max(150, available / ratio)));
+    const width = w + 'px';
+    // На очень вытянутых экранах оставляем свободное место под рамкой.
+    const extra = Math.max(0, Math.floor(available - w * ratio));
+    if (action) action.style.marginTop = extra + 'px';
+    if (!force && ph.style.width === width) return;
+    col.style.setProperty('--demo-width', width);
+    ph.style.width = width;
+    ph.style.height = Math.round(w * ratio) + 'px';
     // фонари на шлеме (≈57% высоты картинки) — напротив второй цены
     const pi = $$('.prices .pi', panel)[1] || $('.prices', panel);
     if (pi) {

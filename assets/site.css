@@ -314,3 +314,12 @@ a { color: inherit; }
   #products .mhead { margin: 0; }
   #products .panel, #products .phone-col { row-gap: 6px; }
 }
+
+/* Все 18 индикаторов в одной строке, без скачка высоты при смене кадра. */
+.sdots:has(button:nth-child(18)) { gap: 5px; max-width: 240px; flex-wrap: nowrap; }
+@media (max-width: 600px) {
+  #products { overflow-anchor: none; }
+  #products .phone-col { width: 100%; }
+  #products .phone-col .cta { width: min(100%, var(--demo-width, 320px)); padding-inline: 8px; }
+  #products .panel { row-gap: 12px; grid-template-columns: minmax(0, 1fr); }
+}
